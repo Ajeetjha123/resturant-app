@@ -1,0 +1,76 @@
+import { Document, model, Model, Schema } from "mongoose";
+type DeliveryDetails = {
+  email: string;
+  name: string;
+  address: string;
+  city: string;
+};
+
+type CartItems = {
+  menuId: string;
+  name: string;
+  image: string;
+  price: number;
+  quantity: number;
+};
+export interface IOrder extends Document {
+  user: Schema.Types.ObjectId;
+  restaurant: Schema.Types.ObjectId;
+  deliveryDetails: DeliveryDetails;
+  cartItems: CartItems;
+  totalAmount: number;
+  status:
+    | "pending"
+    | "confirmed"
+    | "preparing"
+    | "outfordelivery"
+    | "delivered"
+    | "cancelled";
+}
+
+const orderSchema = new Schema<IOrder>(
+  {
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    restaurant: {
+      type: Schema.Types.ObjectId,
+      ref: "Restaurant",
+      required: true,
+    },
+    deliveryDetails: {
+      email: { type: String, required: true },
+      name: { type: String, required: true },
+      address: { type: String, required: true },
+      city: { type: String, required: true },
+    },
+    cartItems: [
+      {
+        menuId: { type: String, required: true },
+        name: { type: String, required: true },
+        image: { type: String, required: true },
+        price: { type: Number, required: true },
+        quantity: { type: Number, required: true },
+      },
+    ],
+    totalAmount: Number,
+    status: {
+      type: String,
+      enum: [
+        "pending",
+        "confirmed",
+        "preparing",
+        "outfordelivery",
+        "delivered",
+        "cancelled",
+      ],
+      required: true,
+    },
+  },
+  { timestamps: true }
+);
+
+const Order: Model<IOrder> = model<IOrder>("Order", orderSchema);
+export default Order;
